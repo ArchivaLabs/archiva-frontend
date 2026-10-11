@@ -10,6 +10,7 @@ import { SEARCH_PAGE_SIZE } from "@/lib/constants";
 import { getFilterOptions } from "@/services/search";
 import { useSearchStore } from "@/store/searchStore";
 import { useSearch } from "@/hooks/useSearch";
+import HelpLink from "@/components/help/HelpLink";
 
 export default function SearchPage() {
   const [searchParams] = useSearchParams();
@@ -107,6 +108,7 @@ export default function SearchPage() {
                 onSortChange={store.setSortBy}
               />
             </div>
+            <HelpLink slug="search-archive" label="How to search the archive" />
 
             <SearchResultsContent
               isLoading={store.isLoading}

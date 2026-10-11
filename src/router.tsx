@@ -12,7 +12,6 @@ import DocumentPreviewPage from "@/pages/documents/DocumentPreviewPage";
 import SearchPage from "@/pages/search/SearchPage";
 import UsersPage from "@/pages/users/UsersPage";
 import SettingsPage from "@/pages/settings/SettingsPage";
-import HelpPage from "@/pages/help/HelpPage";
 import OnboardingPage from "@/pages/onboarding/OnboardingPage";
 import NotFoundPage from "@/pages/not-found/NotFoundPage";
 
@@ -34,6 +33,18 @@ const router = createBrowserRouter([
       {
         path: "/onboarding",
         element: <OnboardingPage />,
+      },
+      {
+        path: "/help",
+        lazy: async () => ({
+          Component: (await import("@/pages/help/HelpPage")).default,
+        }),
+      },
+      {
+        path: "/help/:slug",
+        lazy: async () => ({
+          Component: (await import("@/pages/help/HelpArticlePage")).default,
+        }),
       },
 
       // Protected routes — ProtectedRoute guards auth + onboarding redirect,
@@ -71,10 +82,6 @@ const router = createBrowserRouter([
               {
                 path: "/settings",
                 element: <SettingsPage />,
-              },
-              {
-                path: "/help",
-                element: <HelpPage />,
               },
             ],
           },

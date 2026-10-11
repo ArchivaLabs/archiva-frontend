@@ -6,6 +6,7 @@ import { useMsal } from "@azure/msal-react";
 import { loginRequest } from "@/lib/msalConfig";
 import { toast } from "sonner";
 import MicrosoftRedirectLoader from "@/components/auth/MicrosoftRedirectLoader";
+import { Link } from "react-router";
 
 const featureCards = [
   { icon: ScrollText, label: "GOVERNANCE", title: "Senate Records" },
@@ -118,23 +119,15 @@ export default function LoginPage() {
           </Button>
           */}
 
-          <div className="text-center text-sm text-muted-foreground">
-            Need technical assistance?
-            <div className="mt-1.5 flex justify-center gap-4">
-              <a
-                href="#"
-                className="text-sm font-medium text-primary hover:underline"
-              >
-                Support Portal
-              </a>
-              <a
-                href="#"
-                className="text-sm font-medium text-primary hover:underline"
-              >
-                Access Policy
-              </a>
-            </div>
-          </div>
+          <p className="text-center text-sm text-muted-foreground">
+            New to Archiva?{" "}
+            <Link
+              to="/help/get-started"
+              className="font-semibold text-primary hover:underline"
+            >
+              Read the user manual
+            </Link>
+          </p>
         </div>
 
         {/* Compliance card */}

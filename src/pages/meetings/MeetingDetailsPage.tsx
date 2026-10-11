@@ -15,6 +15,7 @@ import { getAvatarUrl } from "@/lib/avatar";
 import { formatDate, formatTime } from "@/lib/utils";
 import EditMeetingModal from "@/components/meetings/EditMeetingModal";
 import DeleteMeetingModal from "@/components/meetings/DeleteMeetingModal";
+import HelpLink from "@/components/help/HelpLink";
 
 export default function MeetingDetailsPage() {
   const { id } = useParams<{ id: string }>();
@@ -134,6 +135,12 @@ export default function MeetingDetailsPage() {
               Add new minutes, transcripts, or supporting documentation to this
               meeting record.
             </p>
+            <div className="mt-3">
+              <HelpLink
+                slug="work-with-documents"
+                label="Working with documents"
+              />
+            </div>
           </div>
           <div className="mt-8 flex flex-col gap-3">
             <UploadDocumentModal meetingId={meetingId} />

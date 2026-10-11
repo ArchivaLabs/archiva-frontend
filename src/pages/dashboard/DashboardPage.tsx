@@ -3,6 +3,7 @@ import { useAuthStore } from "@/store/authStore";
 import DashboardStatCards from "@/components/dashboard/DashboardStatCards";
 import RecentMeetingsList from "@/components/dashboard/RecentMeetingsList";
 import DashboardQuickActions from "@/components/dashboard/DashboardQuickActions";
+import HelpLink from "@/components/help/HelpLink";
 
 export default function DashboardPage() {
   const { displayName, organizationName } = useAuthStore();
@@ -26,6 +27,9 @@ export default function DashboardPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           A summary of what your organisation has archived.
         </p>
+        <div className="mt-3">
+          <HelpLink slug="navigate-archiva" label="Learn your way around" />
+        </div>
       </div>
 
       <DashboardStatCards />
