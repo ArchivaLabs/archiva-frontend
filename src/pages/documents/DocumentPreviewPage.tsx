@@ -5,6 +5,7 @@ import DocumentViewer from "@/components/documents/DocumentViewer";
 import TagBadge from "@/components/shared/TagBadge";
 import { useDocument } from "@/hooks/queries/useDocument";
 import { formatDate, formatFileSize } from "@/lib/utils";
+import HelpLink from "@/components/help/HelpLink";
 
 export default function DocumentPreviewPage() {
   const { id } = useParams<{ id: string }>();
@@ -71,6 +72,12 @@ export default function DocumentPreviewPage() {
             <h1 className="mt-2 text-2xl font-bold tracking-tight break-words text-foreground">
               {document.fileName}
             </h1>
+            <div className="mt-3">
+              <HelpLink
+                slug="document-analysis"
+                label="About document summaries"
+              />
+            </div>
           </div>
           <span className="rounded-full bg-surface-container-high px-3 py-1 text-xs font-medium text-on-surface-variant">
             {formatFileSize(document.fileSizeInBytes)}

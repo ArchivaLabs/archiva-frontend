@@ -3,6 +3,7 @@ import { ArrowRight, Building2, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AuthLeftPanel from "@/components/layout/AuthLeftPanel";
 import { useCreateOrganization } from "@/hooks/mutations/useCreateOrganization";
+import { Link } from "react-router";
 
 const steps = [
   { step: "01", label: "Create workspace" },
@@ -174,6 +175,15 @@ export default function OnboardingPage() {
             You will be assigned as{" "}
             <span className="font-semibold text-foreground">Admin</span> of this
             workspace.
+          </p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Need guidance?{" "}
+            <Link
+              to="/help/get-started"
+              className="font-semibold text-primary hover:underline"
+            >
+              Read the setup guide
+            </Link>
           </p>
         </div>
 

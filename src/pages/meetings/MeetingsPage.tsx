@@ -17,6 +17,7 @@ import CreateMeetingModal from "@/components/meetings/CreateMeetingModal";
 import { useMeetingStore } from "@/store/meetingStore";
 import { useMeetings } from "@/hooks/queries/useMeetings";
 import { Button } from "@/components/ui/button";
+import HelpLink from "@/components/help/HelpLink";
 
 export default function MeetingsPage() {
   const { view, filters, setView, setDateRange, removeTag } = useMeetingStore();
@@ -44,6 +45,9 @@ export default function MeetingsPage() {
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               Meetings
             </h1>
+            <div className="mt-2">
+              <HelpLink slug="create-meeting" label="How to create a meeting" />
+            </div>
           </div>
           <CreateMeetingModal />
         </div>
