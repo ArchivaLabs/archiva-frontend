@@ -1,6 +1,6 @@
 # Archiva Frontend
 
-![Archiva Dashboard Preview](/dashboard-preview.png)
+![Archiva Dashboard Preview](/public/dashboard-preview.png)
 
 Archiva is a centralised meeting and document management system built for universities and organisations. This frontend gives teams a clean, modern interface to organise meetings, upload minutes and supporting files, preview documents in the browser, and search across the entire archive.
 
@@ -146,7 +146,7 @@ If a format cannot be previewed, the download button is always available.
 
 ### Sample dashboard view
 
-![Archiva Login Screen](/login.png)
+![Archiva Login Screen](/public/login.png)
 
 ## API Documentation
 
