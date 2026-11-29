@@ -3,14 +3,21 @@ import { CalendarDays, Search, Users, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
 
+import {
+  useGuestWorkspace,
+  useWorkspacePath,
+} from "@/lib/guestWorkspaceContext";
+
 export default function DashboardQuickActions() {
+  const guest = useGuestWorkspace();
+  const workspacePath = useWorkspacePath();
   const { role } = useAuthStore();
 
   const actions = [
     { icon: CalendarDays, label: "Browse meetings", href: "/meetings" },
     { icon: Search, label: "Search the archive", href: "/search" },
     // User management is Admin-only; don't offer a door that leads to a 403.
-    ...(role === "Admin"
+    ...(!guest && role === "Admin"
       ? [{ icon: Users, label: "Manage users", href: "/users" }]
       : []),
   ];
@@ -20,7 +27,7 @@ export default function DashboardQuickActions() {
       {actions.map(({ icon: Icon, label, href }, i) => (
         <Link
           key={href}
-          to={href}
+          to={workspacePath(href)}
           style={{ animationDelay: `${i * 40}ms` }}
           className={cn(
             "group flex animate-rise items-center justify-between rounded-xl border border-border bg-card px-4 py-3.5",

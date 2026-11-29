@@ -2,7 +2,10 @@ import type { SyncStatus, UserRole } from "@/lib/types";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
+export type AuthProvider = "microsoft" | "google";
+
 interface AuthState {
+  provider: AuthProvider | null;
   userId: string | null;
   organizationId: number | null;
   role: UserRole | null;
@@ -14,6 +17,7 @@ interface AuthState {
   organizationUrl: string | null;
 
   setAuth: (payload: {
+    provider?: AuthProvider;
     userId: string;
     organizationId: number | null;
     role: UserRole | null;
@@ -38,6 +42,7 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
+      provider: null,
       userId: null,
       organizationId: null,
       role: null,
@@ -48,7 +53,8 @@ export const useAuthStore = create<AuthState>()(
       organizationName: null,
       organizationUrl: null,
 
-      setAuth: (payload) => set({ ...payload }),
+      setAuth: ({ provider = "microsoft", ...payload }) =>
+        set({ provider, ...payload }),
 
       setOrganization: ({
         organizationId,
@@ -66,6 +72,7 @@ export const useAuthStore = create<AuthState>()(
 
       clearAuth: () =>
         set({
+          provider: null,
           userId: null,
           organizationId: null,
           role: null,

@@ -1,10 +1,11 @@
+import { useWorkspacePath } from "@/lib/guestWorkspaceContext";
 import { FILE_ICON, PAGE_SIZE } from "@/lib/constants";
 import type { DocumentDto } from "@/lib/types";
 import { ChevronLeft, ChevronRight, Download, Eye } from "lucide-react";
 import { useState } from "react";
 import FileTypeBadge from "../shared/FileTypeBadge";
 import { cn, formatDate, formatFileSize } from "@/lib/utils";
-import { getAvatarUrl } from "@/lib/avatar";
+import WorkspaceAvatar from "@/components/shared/WorkspaceAvatar";
 import DocumentViewerModal from "@/components/documents/DocumentViewerModal";
 import { Link } from "react-router";
 
@@ -13,6 +14,7 @@ export default function MeetingDocumentsTable({
 }: {
   documents: DocumentDto[];
 }) {
+  const workspacePath = useWorkspacePath();
   const [page, setPage] = useState(1);
   const totalPages = Math.ceil(documents.length / PAGE_SIZE);
   const pagedDocs = documents.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -52,7 +54,7 @@ export default function MeetingDocumentsTable({
 
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <Link
-                      to={`/documents/${doc.id}`}
+                      to={workspacePath(`/documents/${doc.id}`)}
                       className="text-[10.5px] font-medium break-words text-foreground hover:text-primary hover:underline"
                     >
                       {doc.fileName}
@@ -133,7 +135,7 @@ export default function MeetingDocumentsTable({
                           <Icon className="size-5 shrink-0 text-muted-foreground" />
                           <div className="flex min-w-0 flex-col gap-1.5">
                             <Link
-                              to={`/documents/${doc.id}`}
+                              to={workspacePath(`/documents/${doc.id}`)}
                               className="text-sm font-medium break-words text-foreground hover:text-primary hover:underline"
                             >
                               {doc.fileName}
@@ -151,9 +153,9 @@ export default function MeetingDocumentsTable({
                       </td>
                       <td className="px-4 py-5">
                         <div className="flex items-center gap-2">
-                          <img
-                            src={getAvatarUrl(null, doc.uploadedBy)}
-                            alt={doc.uploadedBy ?? "User"}
+                          <WorkspaceAvatar
+                            avatarUrl={null}
+                            name={doc.uploadedBy}
                             className="size-6 rounded-full object-cover"
                           />
                           <span className="text-sm text-muted-foreground">

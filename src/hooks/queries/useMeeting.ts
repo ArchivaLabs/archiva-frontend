@@ -1,4 +1,4 @@
-import { meetingsService } from "@/services/meetings.service";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
 import { useQuery } from "@tanstack/react-query";
 
 export const meetingKeys = {
@@ -6,6 +6,7 @@ export const meetingKeys = {
 };
 
 export function useMeeting(id: number) {
+  const { meetings: meetingsService } = useWorkspaceServices();
   return useQuery({
     queryKey: meetingKeys.detail(id),
     queryFn: () => meetingsService.getMeetingById(id),

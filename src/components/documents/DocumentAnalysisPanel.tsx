@@ -4,7 +4,11 @@ import { useRetryDocumentAnalysis } from "@/hooks/mutations/useRetryDocumentAnal
 import type { DocumentAnalysisStatus, DocumentDetailDto } from "@/lib/types";
 import { useAuthStore } from "@/store/authStore";
 
+import { useGuestWorkspace } from "@/lib/guestWorkspaceContext";
+import { GUEST_ANALYSIS_MESSAGE } from "@/services/guestWorkspace.service";
+
 const statusMessages: Record<DocumentAnalysisStatus, string> = {
+  UnavailableInGuest: GUEST_ANALYSIS_MESSAGE,
   Pending: "Your upload is queued for text extraction and summary.",
   Processing: "Text extraction and summary are in progress.",
   Extracted: "The text is searchable. A summary is being prepared.",
@@ -41,6 +45,7 @@ export default function DocumentAnalysisPanel({
 }: {
   document: DocumentDetailDto;
 }) {
+  const guest = useGuestWorkspace();
   const role = useAuthStore((state) => state.role);
   const retryAnalysis = useRetryDocumentAnalysis(
     document.id,
@@ -48,7 +53,9 @@ export default function DocumentAnalysisPanel({
   );
   const isProcessing = activeStatuses.includes(document.analysisStatus);
   const canRetry =
-    role === "Admin" && retryableStatuses.includes(document.analysisStatus);
+    !guest &&
+    role === "Admin" &&
+    retryableStatuses.includes(document.analysisStatus);
 
   return (
     <section

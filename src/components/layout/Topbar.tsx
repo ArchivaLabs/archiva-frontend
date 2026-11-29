@@ -4,12 +4,19 @@ import { Button } from "@/components/ui/button";
 import ThemeSwitcher from "@/components/shared/ThemeSwitcher";
 import CreateMeetingModal from "@/components/meetings/CreateMeetingModal";
 
+import {
+  useGuestWorkspace,
+  useWorkspacePath,
+} from "@/lib/guestWorkspaceContext";
+
 interface TopbarProps {
   onMenuClick: () => void;
 }
 
 export default function Topbar({ onMenuClick }: TopbarProps) {
   const navigate = useNavigate();
+  const guest = useGuestWorkspace();
+  const workspacePath = useWorkspacePath();
 
   return (
     <header className="flex shrink-0 items-center gap-1.5 border-b border-border bg-background px-margin-mobile py-3 sm:px-6">
@@ -27,7 +34,7 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
         variant="ghost"
         size="icon"
         className="size-8 shrink-0"
-        onClick={() => navigate("/search")}
+        onClick={() => navigate(workspacePath("/search"))}
         aria-label="Search"
       >
         <Search className="size-4" />
@@ -35,9 +42,11 @@ export default function Topbar({ onMenuClick }: TopbarProps) {
 
       <div className="ml-auto flex items-center gap-1.5">
         <ThemeSwitcher />
-        <Button variant="ghost" size="icon" className="size-8">
-          <Bell className="size-4" />
-        </Button>
+        {!guest && (
+          <Button variant="ghost" size="icon" className="size-8">
+            <Bell className="size-4" />
+          </Button>
+        )}
 
         <div className="mx-2 hidden h-5 w-px bg-border sm:block" />
 

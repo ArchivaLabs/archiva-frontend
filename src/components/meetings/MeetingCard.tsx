@@ -1,10 +1,11 @@
+import { useWorkspacePath } from "@/lib/guestWorkspaceContext";
 import { CalendarDays, FileText, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 import TagBadge from "../shared/TagBadge";
 import DeleteMeetingModal from "./DeleteMeetingModal";
 import { Button } from "@/components/ui/button";
 import type { MeetingDto } from "@/lib/types";
-import { getAvatarUrl } from "@/lib/avatar";
+import WorkspaceAvatar from "@/components/shared/WorkspaceAvatar";
 
 function formatDate(dateStr: string): string {
   const [year, month, day] = dateStr.split("T")[0].split("-").map(Number);
@@ -27,12 +28,13 @@ function formatTime(timeStr: string): string {
 }
 
 export default function MeetingCard({ meeting }: { meeting: MeetingDto }) {
+  const workspacePath = useWorkspacePath();
   return (
     // The delete trigger opens a dialog, so it sits as a sibling of the Link
     // rather than nested inside it — a button inside an anchor would navigate.
     <div className="group relative transition-transform duration-200 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <Link
-        to={`/meetings/${meeting.id}`}
+        to={workspacePath(`/meetings/${meeting.id}`)}
         className="flex h-full flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card p-5 shadow-sm transition-shadow duration-200 ease-out group-hover:shadow-lg"
       >
         <div className="flex flex-wrap gap-2 pr-8">
@@ -54,9 +56,9 @@ export default function MeetingCard({ meeting }: { meeting: MeetingDto }) {
 
         <div className="flex items-center justify-between border-t border-border pt-4">
           <div className="flex items-center gap-2">
-            <img
-              src={getAvatarUrl(meeting.createdByAvatar, meeting.createdBy)}
-              alt={meeting.createdBy ?? "User"}
+            <WorkspaceAvatar
+              avatarUrl={meeting.createdByAvatar}
+              name={meeting.createdBy}
               className="size-6 rounded-full object-cover ring-2 ring-background"
             />
             <span className="text-xs font-medium text-foreground">

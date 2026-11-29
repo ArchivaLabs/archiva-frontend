@@ -1,4 +1,5 @@
-import { create } from "zustand";
+import { create, createStore } from "zustand";
+import type { StateCreator } from "zustand";
 import type { SearchFilters, SearchResult, SearchSortBy } from "@/lib/types";
 
 const DEFAULT_FILTERS: SearchFilters = {
@@ -37,7 +38,7 @@ interface SearchStore {
   clearSearch: () => void;
 }
 
-export const useSearchStore = create<SearchStore>((set) => ({
+const createSearchState: StateCreator<SearchStore> = (set) => ({
   query: "",
   filters: { ...DEFAULT_FILTERS, searchIn: { ...DEFAULT_FILTERS.searchIn } },
   sortBy: "relevance",
@@ -113,4 +114,7 @@ export const useSearchStore = create<SearchStore>((set) => ({
       isLoading: false,
       error: null,
     }),
-}));
+});
+
+export const useSearchStore = create(createSearchState);
+export const createGuestSearchStore = () => createStore(createSearchState);

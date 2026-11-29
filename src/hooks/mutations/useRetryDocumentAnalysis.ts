@@ -3,12 +3,13 @@ import { isAxiosError } from "axios";
 import { toast } from "sonner";
 import { documentKeys } from "@/hooks/queries/useDocument";
 import { meetingKeys } from "@/hooks/queries/useMeeting";
-import { documentService } from "@/services/documents.service";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
 
 export function useRetryDocumentAnalysis(
   documentId: number,
   meetingId: number
 ) {
+  const { documents: documentService } = useWorkspaceServices();
   const queryClient = useQueryClient();
 
   return useMutation({

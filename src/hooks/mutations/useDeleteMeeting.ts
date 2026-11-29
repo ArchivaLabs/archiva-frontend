@@ -1,12 +1,16 @@
+import { documentKeys } from "@/hooks/queries/useDocument";
+import { useGuestWorkspace } from "@/lib/guestWorkspaceContext";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { toast } from "sonner";
-import { meetingsService } from "@/services/meetings.service";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
 import { meetingKeys } from "@/hooks/queries/useMeeting";
 import { meetingsKeys } from "@/hooks/queries/useMeetings";
 import { dashboardKeys } from "@/hooks/queries/useDashboardStats";
 
 export function useDeleteMeeting(meetingId: number, onSuccess?: () => void) {
+  const { meetings: meetingsService } = useWorkspaceServices();
+  const guest = useGuestWorkspace();
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -22,6 +26,7 @@ export function useDeleteMeeting(meetingId: number, onSuccess?: () => void) {
       }
     },
     onSuccess: () => {
+      if (guest && !guest.services.isActive()) return;
       // Navigate before touching the cache: the detail page is still mounted
       // observing this key, and removing it first would trigger a refetch of a
       // meeting that no longer exists.
@@ -32,9 +37,12 @@ export function useDeleteMeeting(meetingId: number, onSuccess?: () => void) {
       // Deleting a meeting cascades to its documents, so both counts move.
       queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
 
+      if (guest) queryClient.invalidateQueries({ queryKey: documentKeys.all });
+
       toast.success("Meeting deleted.");
     },
     onError: (error) => {
+      if (guest && !guest.services.isActive()) return;
       // The backend is the enforcement point. A 403 here means the canDelete
       // flag this UI rendered against was stale — say so plainly.
       const status = isAxiosError(error) ? error.response?.status : undefined;

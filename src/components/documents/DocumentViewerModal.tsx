@@ -4,13 +4,15 @@ import { Download } from "lucide-react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { DocumentDetailDto, DocumentDto, FileType } from "@/lib/types";
 import FileTypeBadge from "@/components/shared/FileTypeBadge";
 import DocumentViewer from "./DocumentViewer";
-import { documentService } from "@/services/documents.service";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
+import { GUEST_ANALYSIS_MESSAGE } from "@/services/guestWorkspace.service";
 
 export default function DocumentViewerModal({
   document,
@@ -19,6 +21,7 @@ export default function DocumentViewerModal({
   document: DocumentDto;
   trigger?: ReactNode;
 }) {
+  const { documents: documentService } = useWorkspaceServices();
   const [open, setOpen] = useState(false);
   const fileType = document.fileType.toUpperCase() as FileType;
   const [detail, setDetail] = useState<DocumentDetailDto | null>(null);
@@ -44,7 +47,7 @@ export default function DocumentViewerModal({
         }
       });
     return () => controller.abort();
-  }, [open, document.id]);
+  }, [open, document.id, documentService]);
 
   function handleOpenChange(next: boolean) {
     setDetail(null);
@@ -62,6 +65,9 @@ export default function DocumentViewerModal({
           <DialogTitle className="truncate text-base font-semibold">
             {document.fileName}
           </DialogTitle>
+          <DialogDescription className="sr-only">
+            Read the summary, preview the file, or download it.
+          </DialogDescription>
           <FileTypeBadge type={fileType} className="shrink-0" />
           <a
             href={currentDetail?.blobUrl ?? document.blobUrl}
@@ -87,8 +93,10 @@ export default function DocumentViewerModal({
                 ? "Loading summary…"
                 : detailError
                   ? "Summary is unavailable right now."
-                  : currentDetail?.summary ||
-                    "No summary is available for this document yet."}
+                  : currentDetail?.analysisStatus === "UnavailableInGuest"
+                    ? GUEST_ANALYSIS_MESSAGE
+                    : currentDetail?.summary ||
+                      "No summary is available for this document yet."}
             </p>
           </section>
           {open && (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { renderAsync } from "docx-preview";
 import { useDocumentBlob } from "@/hooks/useDocumentBlob";
+import { useGuestWorkspace } from "@/lib/guestWorkspaceContext";
 import ViewerSkeleton from "./ViewerSkeleton";
 import UnsupportedViewer from "./UnsupportedViewer";
 
@@ -14,22 +15,42 @@ export default function DocxViewer({
   fileName: string;
 }) {
   const { data, isLoading, isError } = useDocumentBlob(documentId);
+  const isGuest = Boolean(useGuestWorkspace());
   const containerRef = useRef<HTMLDivElement>(null);
   const [renderError, setRenderError] = useState(false);
 
   useEffect(() => {
-    if (!data || !containerRef.current) return;
+    const container = containerRef.current;
+    if (!data || !container) return;
+    const target = isGuest ? document.createElement("div") : container;
+    let cancelled = false;
     setRenderError(false);
 
-    renderAsync(data, containerRef.current, undefined, {
+    renderAsync(data, target, undefined, {
       className: "docx-viewer",
       ignoreWidth: true,
       ignoreHeight: true,
-    }).catch((err) => {
-      console.error(err);
-      setRenderError(true);
-    });
-  }, [data]);
+      renderAltChunks: !isGuest,
+      useBase64URL: isGuest,
+    })
+      .then(() => {
+        if (!isGuest || cancelled) return;
+        // Keep external document links inert within the guest workspace.
+        target.querySelectorAll("a[href]").forEach((link) => {
+          link.removeAttribute("href");
+        });
+        container.replaceChildren(...target.childNodes);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error(err);
+        setRenderError(true);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [data, isGuest]);
 
   if (isLoading) return <ViewerSkeleton />;
   if (isError || !data)

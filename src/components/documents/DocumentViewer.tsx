@@ -1,9 +1,12 @@
+import { lazy, Suspense } from "react";
 import type { DocumentDto } from "@/lib/types";
-import PdfViewer from "./viewers/PdfViewer";
-import DocxViewer from "./viewers/DocxViewer";
-import XlsxViewer from "./viewers/XlsxViewer";
 import TextViewer from "./viewers/TextViewer";
 import UnsupportedViewer from "./viewers/UnsupportedViewer";
+import ViewerSkeleton from "./viewers/ViewerSkeleton";
+
+const PdfViewer = lazy(() => import("./viewers/PdfViewer"));
+const DocxViewer = lazy(() => import("./viewers/DocxViewer"));
+const XlsxViewer = lazy(() => import("./viewers/XlsxViewer"));
 
 export default function DocumentViewer({ doc }: { doc: DocumentDto }) {
   const fileType = doc.fileType.toUpperCase();
@@ -11,27 +14,33 @@ export default function DocumentViewer({ doc }: { doc: DocumentDto }) {
   switch (fileType) {
     case "PDF":
       return (
-        <PdfViewer
-          documentId={doc.id}
-          blobUrl={doc.blobUrl}
-          fileName={doc.fileName}
-        />
+        <Suspense fallback={<ViewerSkeleton />}>
+          <PdfViewer
+            documentId={doc.id}
+            blobUrl={doc.blobUrl}
+            fileName={doc.fileName}
+          />
+        </Suspense>
       );
     case "DOCX":
       return (
-        <DocxViewer
-          documentId={doc.id}
-          blobUrl={doc.blobUrl}
-          fileName={doc.fileName}
-        />
+        <Suspense fallback={<ViewerSkeleton />}>
+          <DocxViewer
+            documentId={doc.id}
+            blobUrl={doc.blobUrl}
+            fileName={doc.fileName}
+          />
+        </Suspense>
       );
     case "XLSX":
       return (
-        <XlsxViewer
-          documentId={doc.id}
-          blobUrl={doc.blobUrl}
-          fileName={doc.fileName}
-        />
+        <Suspense fallback={<ViewerSkeleton />}>
+          <XlsxViewer
+            documentId={doc.id}
+            blobUrl={doc.blobUrl}
+            fileName={doc.fileName}
+          />
+        </Suspense>
       );
     case "TXT":
       return (

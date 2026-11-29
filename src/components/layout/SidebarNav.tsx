@@ -11,7 +11,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import Logo from "../shared/Logo";
+import Logo from "@/components/shared/Logo";
+import { GUEST_DASHBOARD } from "@/lib/guestRoutes";
+import {
+  useGuestWorkspace,
+  useWorkspacePath,
+} from "@/lib/guestWorkspaceContext";
 import { useAuthStore } from "@/store/authStore";
 import { getAvatarUrl } from "@/lib/avatar";
 import { useAuth } from "@/hooks/useAuth";
@@ -30,27 +35,31 @@ interface SidebarNavProps {
 
 export default function SidebarNav({ onNavigate }: SidebarNavProps) {
   const { pathname } = useLocation();
-  const { organizationName, displayName, avatarUrl } = useAuthStore();
-  const { logout } = useAuth();
+  const guest = useGuestWorkspace();
+  const workspacePath = useWorkspacePath();
 
   return (
     <>
       <div className="py-5">
-        <Logo />
+        <Logo to={guest ? GUEST_DASHBOARD : undefined} />
       </div>
 
-      <div className="pb-8">
-        <Button
-          className="w-full gap-2 bg-primary py-5 text-white hover:bg-primary/90"
-          size="sm"
-        >
-          <Plus className="size-4" />
-          New Entry
-        </Button>
-      </div>
+      {!guest && (
+        <div className="pb-8">
+          <Button
+            className="w-full gap-2 bg-primary py-5 text-white hover:bg-primary/90"
+            size="sm"
+          >
+            <Plus className="size-4" />
+            New Entry
+          </Button>
+        </div>
+      )}
 
       <nav className="flex-1 space-y-0.5">
-        {navItems.map(({ icon: Icon, label, href }) => {
+        {navItems.map(({ icon: Icon, label, href: path }) => {
+          if (guest && path === "/users") return null;
+          const href = workspacePath(path);
           const active = pathname === href || pathname.startsWith(href + "/");
           return (
             <Link
@@ -71,6 +80,17 @@ export default function SidebarNav({ onNavigate }: SidebarNavProps) {
         })}
       </nav>
 
+      {!guest && <AccountNavigation onNavigate={onNavigate} />}
+    </>
+  );
+}
+
+function AccountNavigation({ onNavigate }: SidebarNavProps) {
+  const { organizationName, displayName, avatarUrl } = useAuthStore();
+  const { logout } = useAuth();
+
+  return (
+    <>
       <div className="px-2 pb-2">
         <Link
           to="/settings"

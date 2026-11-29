@@ -14,9 +14,11 @@ import {
 import { useUploadDocument } from "@/hooks/mutations/useUploadDocument";
 import { cn } from "@/lib/utils";
 
-const ALLOWED_EXTENSIONS = [".pdf", ".docx", ".xlsx", ".txt"];
-const MAX_SIZE_MB = 10;
-const MAX_SIZE_BYTES = MAX_SIZE_MB * 1024 * 1024;
+import {
+  DOCUMENT_EXTENSIONS,
+  MAX_DOCUMENT_SIZE_MB,
+  validateDocumentUpload,
+} from "@/lib/documentUpload";
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -50,18 +52,8 @@ export default function UploadDocumentModal({
     }
   }
 
-  function validateFile(f: File): string | null {
-    const ext = "." + f.name.split(".").pop()?.toLowerCase();
-    if (!ALLOWED_EXTENSIONS.includes(ext))
-      return `Only ${ALLOWED_EXTENSIONS.join(", ")} files are allowed.`;
-    if (f.size > MAX_SIZE_BYTES)
-      return `File size must not exceed ${MAX_SIZE_MB} MB.`;
-    if (f.size === 0) return "File cannot be empty.";
-    return null;
-  }
-
   function handleFileSelect(f: File) {
-    const error = validateFile(f);
+    const error = validateDocumentUpload(f);
     setFileError(error);
     setFile(error ? null : f);
   }
@@ -99,7 +91,8 @@ export default function UploadDocumentModal({
           <DialogTitle>Upload a document</DialogTitle>
           <DialogDescription>
             Attach meeting minutes, transcripts, or supporting files to this
-            meeting. Accepted formats: PDF, DOCX, XLSX, TXT — max {MAX_SIZE_MB}
+            meeting. Accepted formats: PDF, DOCX, XLSX, TXT — max{" "}
+            {MAX_DOCUMENT_SIZE_MB}
             MB.
           </DialogDescription>
         </DialogHeader>
@@ -144,7 +137,7 @@ export default function UploadDocumentModal({
               <input
                 id={fileInputId}
                 type="file"
-                accept={ALLOWED_EXTENSIONS.join(",")}
+                accept={DOCUMENT_EXTENSIONS.join(",")}
                 className="sr-only"
                 onChange={handleInputChange}
               />
@@ -155,7 +148,7 @@ export default function UploadDocumentModal({
                   <span className="text-primary">browse</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  PDF, DOCX, XLSX, TXT — up to {MAX_SIZE_MB} MB
+                  PDF, DOCX, XLSX, TXT — up to {MAX_DOCUMENT_SIZE_MB} MB
                 </p>
               </div>
             </label>

@@ -1,22 +1,33 @@
 import { useEffect } from "react";
+import { useStore } from "zustand";
+import {
+  useGuestSearchRevision,
+  useGuestWorkspace,
+} from "@/lib/guestWorkspaceContext";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
 import { SEARCH_PAGE_SIZE } from "@/lib/constants";
-import { searchRecords } from "@/services/search";
 import { useSearchStore } from "@/store/searchStore";
 import { useAuthStore } from "@/store/authStore";
 import { useDebounce } from "./useDebounce";
 
 export function useSearch() {
-  const store = useSearchStore();
+  const guest = useGuestWorkspace();
+  const searchRevision = useGuestSearchRevision();
+  const {
+    search: { searchRecords },
+  } = useWorkspaceServices();
+  const store = useStore(guest?.searchStore ?? useSearchStore);
   const debouncedQuery = useDebounce(store.query, 300);
 
   useEffect(() => {
     let cancelled = false;
-    const identity = useAuthStore.getState();
+    const identity = guest ? null : useAuthStore.getState();
     const isCurrentIdentity = () => {
+      if (guest) return guest.services.isActive();
       const current = useAuthStore.getState();
       return (
-        current.userId === identity.userId &&
-        current.organizationId === identity.organizationId
+        current.userId === identity?.userId &&
+        current.organizationId === identity?.organizationId
       );
     };
 
@@ -48,7 +59,15 @@ export function useSearch() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedQuery, store.filters, store.page, store.sortBy]);
+  }, [
+    debouncedQuery,
+    store.filters,
+    store.page,
+    store.sortBy,
+    searchRecords,
+    guest,
+    searchRevision,
+  ]);
 
   return store;
 }

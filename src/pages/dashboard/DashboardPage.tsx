@@ -5,8 +5,19 @@ import RecentMeetingsList from "@/components/dashboard/RecentMeetingsList";
 import DashboardQuickActions from "@/components/dashboard/DashboardQuickActions";
 import HelpLink from "@/components/help/HelpLink";
 
+import { useGuestWorkspace } from "@/lib/guestWorkspaceContext";
+import {
+  GUEST_DISPLAY_NAME,
+  GUEST_ORGANIZATION_NAME,
+} from "@/services/guestWorkspace.service";
+
 export default function DashboardPage() {
-  const { displayName, organizationName } = useAuthStore();
+  const guest = useGuestWorkspace();
+  const user = useAuthStore();
+  const displayName = guest ? GUEST_DISPLAY_NAME : user.displayName;
+  const organizationName = guest
+    ? GUEST_ORGANIZATION_NAME
+    : user.organizationName;
 
   return (
     <section className="flex flex-col gap-6 p-margin-mobile sm:p-6">

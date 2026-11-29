@@ -10,14 +10,15 @@ interface LogoProps {
    */
   variant?: "light" | "dark";
   className?: string;
+  to?: string;
 }
 
-export default function Logo({ variant, className }: LogoProps) {
+export default function Logo({ variant, className, to = "/" }: LogoProps) {
   const forced = variant !== undefined;
   const isDark = variant === "dark";
 
   return (
-    <Link to="/" className={cn("flex items-center gap-3", className)}>
+    <Link to={to} className={cn("flex items-center gap-3", className)}>
       <div
         className={cn(
           "flex shrink-0 items-center justify-center rounded",

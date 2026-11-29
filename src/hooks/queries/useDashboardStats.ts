@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { dashboardService } from "@/services/dashboard.service";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
 
 export const dashboardKeys = {
   all: ["dashboard"] as const,
@@ -7,6 +7,7 @@ export const dashboardKeys = {
 };
 
 export function useDashboardStats() {
+  const { dashboard: dashboardService } = useWorkspaceServices();
   return useQuery({
     queryKey: dashboardKeys.stats(),
     queryFn: dashboardService.getStats,
