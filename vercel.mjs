@@ -1,3 +1,5 @@
+import { deploymentEnv, routes } from "@vercel/config/v1";
+
 const configuredApiUrl = process.env.VITE_API_BASE_URL?.trim();
 
 if (!configuredApiUrl) {
@@ -18,13 +20,10 @@ if (
 
 export const config = {
   rewrites: [
-    {
-      source: "/api/:path*",
-      destination: `${apiUrl.origin}/api/:path*`,
-    },
-    {
-      source: "/(.*)",
-      destination: "/index.html",
-    },
+    routes.rewrite(
+      "/api/:path*",
+      `${deploymentEnv("VITE_API_BASE_URL")}/api/:path*`,
+    ),
+    routes.rewrite("/(.*)", "/index.html"),
   ],
 };
