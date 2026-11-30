@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { documentService } from "@/services/documents.service";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
 
 interface UseDocumentBlobResult {
   data: ArrayBuffer | null;
@@ -8,6 +8,7 @@ interface UseDocumentBlobResult {
 }
 
 export function useDocumentBlob(documentId: number): UseDocumentBlobResult {
+  const { documents: documentService } = useWorkspaceServices();
   const [data, setData] = useState<ArrayBuffer | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -25,6 +26,7 @@ export function useDocumentBlob(documentId: number): UseDocumentBlobResult {
           documentId,
           controller.signal
         );
+        if (controller.signal.aborted) return;
         setData(buffer);
         setIsLoading(false);
       } catch (err) {
@@ -38,7 +40,7 @@ export function useDocumentBlob(documentId: number): UseDocumentBlobResult {
     load();
 
     return () => controller.abort();
-  }, [documentId]);
+  }, [documentId, documentService]);
 
   return { data, isLoading, isError };
 }

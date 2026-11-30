@@ -1,3 +1,4 @@
+import { useWorkspacePath } from "@/lib/guestWorkspaceContext";
 import {
   ArrowLeft,
   Calendar,
@@ -11,13 +12,14 @@ import TagBadge from "@/components/shared/TagBadge";
 import MeetingDocumentsTable from "@/components/meetings/MeetingDocumentsTable";
 import UploadDocumentModal from "@/components/meetings/UploadDocumentModal";
 import { useMeeting } from "@/hooks/queries/useMeeting";
-import { getAvatarUrl } from "@/lib/avatar";
+import WorkspaceAvatar from "@/components/shared/WorkspaceAvatar";
 import { formatDate, formatTime } from "@/lib/utils";
 import EditMeetingModal from "@/components/meetings/EditMeetingModal";
 import DeleteMeetingModal from "@/components/meetings/DeleteMeetingModal";
 import HelpLink from "@/components/help/HelpLink";
 
 export default function MeetingDetailsPage() {
+  const workspacePath = useWorkspacePath();
   const { id } = useParams<{ id: string }>();
   const meetingId = Number(id);
   const navigate = useNavigate();
@@ -41,7 +43,7 @@ export default function MeetingDetailsPage() {
           The meeting may not exist or you may not have access.
         </p>
         <Link
-          to="/meetings"
+          to={workspacePath("/meetings")}
           className="mt-4 text-sm font-medium text-primary hover:underline"
         >
           Back to Meetings
@@ -53,7 +55,7 @@ export default function MeetingDetailsPage() {
   return (
     <section className="mx-auto flex w-full max-w-300 flex-col gap-6 p-margin-mobile sm:p-6">
       <Link
-        to="/meetings"
+        to={workspacePath("/meetings")}
         className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
@@ -62,7 +64,10 @@ export default function MeetingDetailsPage() {
 
       {/* Breadcrumb */}
       <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Link to="/meetings" className="transition-colors hover:text-primary">
+        <Link
+          to={workspacePath("/meetings")}
+          className="transition-colors hover:text-primary"
+        >
           Meetings
         </Link>
         <ChevronRight className="size-3" />
@@ -113,9 +118,9 @@ export default function MeetingDetailsPage() {
 
           {/* Creator */}
           <div className="flex items-center gap-2 border-t border-border pt-4">
-            <img
-              src={getAvatarUrl(meeting.createdByAvatar, meeting.createdBy)}
-              alt={meeting.createdBy ?? "User"}
+            <WorkspaceAvatar
+              avatarUrl={meeting.createdByAvatar}
+              name={meeting.createdBy}
               className="size-7 rounded-full object-cover ring-2 ring-background"
             />
             <span className="text-xs text-muted-foreground">
@@ -152,7 +157,9 @@ export default function MeetingDetailsPage() {
                   meetingId={meetingId}
                   title={meeting.title}
                   documentCount={meeting.documents.length}
-                  onDeleted={() => navigate("/meetings", { replace: true })}
+                  onDeleted={() =>
+                    navigate(workspacePath("/meetings"), { replace: true })
+                  }
                 />
               </div>
             )}

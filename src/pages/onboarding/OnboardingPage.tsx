@@ -3,7 +3,8 @@ import { ArrowRight, Building2, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AuthLeftPanel from "@/components/layout/AuthLeftPanel";
 import { useCreateOrganization } from "@/hooks/mutations/useCreateOrganization";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
+import { useAuthStore } from "@/store/authStore";
 
 const steps = [
   { step: "01", label: "Create workspace" },
@@ -12,6 +13,7 @@ const steps = [
 ];
 
 export default function OnboardingPage() {
+  const { provider, userId, status } = useAuthStore();
   const createOrganization = useCreateOrganization();
   const [orgName, setOrgName] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
@@ -34,6 +36,9 @@ export default function OnboardingPage() {
     }
   }
 
+  if (!userId) return <Navigate to="/login" replace />;
+  if (status !== "new") return <Navigate to="/dashboard" replace />;
+
   return (
     <section className="flex min-h-dvh flex-col overflow-y-auto lg:h-dvh lg:flex-row lg:overflow-hidden">
       <AuthLeftPanel
@@ -43,7 +48,7 @@ export default function OnboardingPage() {
         footer={
           <>
             <span className="size-1.5 rounded-full bg-green-400/80" />
-            Microsoft Authentication: Verified
+            Sign-in verified
             <span className="text-white/20">•</span>
             Step 1 of 1
           </>
@@ -81,6 +86,13 @@ export default function OnboardingPage() {
               Tell us about your institution to get started.
             </p>
           </div>
+
+          {provider === "google" && (
+            <p className="mb-5 text-sm text-muted-foreground">
+              Joining an existing workspace? Sign in with the Gmail or Google
+              Workspace address that received the invitation.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             {/* Organisation name */}

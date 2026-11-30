@@ -7,9 +7,9 @@ import SearchPagination from "@/components/search/SearchPagination";
 import SearchResultsContent from "@/components/search/SearchResultsContent";
 import SearchSortMenu from "@/components/search/SearchSortMenu";
 import { SEARCH_PAGE_SIZE } from "@/lib/constants";
-import { getFilterOptions } from "@/services/search";
-import { useSearchStore } from "@/store/searchStore";
+import { useWorkspaceServices } from "@/hooks/useWorkspaceServices";
 import { useSearch } from "@/hooks/useSearch";
+import { useGuestSearchRevision } from "@/lib/guestWorkspaceContext";
 import HelpLink from "@/components/help/HelpLink";
 
 export default function SearchPage() {
@@ -18,8 +18,11 @@ export default function SearchPage() {
   const [filterOptionsError, setFilterOptionsError] = useState<string | null>(
     null
   );
-  const store = useSearchStore();
-  useSearch();
+  const store = useSearch();
+  const searchRevision = useGuestSearchRevision();
+  const {
+    search: { getFilterOptions },
+  } = useWorkspaceServices();
 
   // Sync URL query param → store on first render
   useEffect(() => {
@@ -30,17 +33,22 @@ export default function SearchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Fetch filter options once
   useEffect(() => {
+    let cancelled = false;
     getFilterOptions()
       .then(({ tags }) => {
+        if (cancelled) return;
         setAvailableTags(tags);
         setFilterOptionsError(null);
       })
       .catch(() => {
-        setFilterOptionsError("Tags are temporarily unavailable.");
+        if (!cancelled)
+          setFilterOptionsError("Tags are temporarily unavailable.");
       });
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [getFilterOptions, searchRevision]);
 
   const totalPages = Math.ceil(store.total / SEARCH_PAGE_SIZE);
   const activeFilterCount =

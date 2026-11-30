@@ -1,4 +1,8 @@
-import { CalendarDays, ChevronLeft, Loader2 } from "lucide-react";
+import {
+  useGuestWorkspace,
+  useWorkspacePath,
+} from "@/lib/guestWorkspaceContext";
+import { CalendarDays, ChevronLeft, Download, Loader2 } from "lucide-react";
 import { Link, useParams } from "react-router";
 import DocumentAnalysisPanel from "@/components/documents/DocumentAnalysisPanel";
 import DocumentViewer from "@/components/documents/DocumentViewer";
@@ -8,6 +12,8 @@ import { formatDate, formatFileSize } from "@/lib/utils";
 import HelpLink from "@/components/help/HelpLink";
 
 export default function DocumentPreviewPage() {
+  const guest = useGuestWorkspace();
+  const workspacePath = useWorkspacePath();
   const { id } = useParams<{ id: string }>();
   const documentId = Number(id);
   const { data: document, isPending, isError } = useDocument(documentId);
@@ -39,7 +45,7 @@ export default function DocumentPreviewPage() {
           The document may not exist or you may not have access.
         </p>
         <Link
-          to="/search"
+          to={workspacePath("/search")}
           className="mt-5 text-sm font-medium text-primary hover:underline"
         >
           Back to search
@@ -55,7 +61,7 @@ export default function DocumentPreviewPage() {
         className="flex items-center gap-2 text-sm text-muted-foreground"
       >
         <Link
-          to={`/meetings/${document.meetingId}`}
+          to={workspacePath(`/meetings/${document.meetingId}`)}
           className="hover:text-primary"
         >
           <ChevronLeft className="mr-1 inline size-4" />
@@ -79,9 +85,21 @@ export default function DocumentPreviewPage() {
               />
             </div>
           </div>
-          <span className="rounded-full bg-surface-container-high px-3 py-1 text-xs font-medium text-on-surface-variant">
-            {formatFileSize(document.fileSizeInBytes)}
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-full bg-surface-container-high px-3 py-1 text-xs font-medium text-on-surface-variant">
+              {formatFileSize(document.fileSizeInBytes)}
+            </span>
+            {guest && (
+              <a
+                href={document.blobUrl}
+                download={document.fileName}
+                className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs font-medium hover:bg-surface-container-high"
+              >
+                <Download className="size-3.5" />
+                Download
+              </a>
+            )}
+          </div>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">

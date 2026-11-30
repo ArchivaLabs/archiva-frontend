@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { useMemo } from "react";
 import { toast } from "sonner";
 import { useSearchStore } from "@/store/searchStore";
+import { isGuestPath } from "@/lib/guestRoutes";
 
 export function useSyncUser() {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ export function useSyncUser() {
     retry: shouldRetry,
     retryDelay,
     onSuccess: (data) => {
+      if (isGuestPath(window.location.pathname)) return;
       setAuth({
         userId: data.userId,
         organizationId: data.organizationId,
@@ -47,11 +49,16 @@ export function useSyncUser() {
       queryClient.clear();
       useSearchStore.getState().clearSearch();
 
-      navigate(data.status === "new" ? "/onboarding" : "/dashboard", {
-        replace: true,
-      });
+      const destination =
+        data.status === "new"
+          ? "/onboarding"
+          : data.status === "invitationReview"
+            ? "/login?auth=invitation"
+            : "/dashboard";
+      navigate(destination, { replace: true });
     },
     onError: () => {
+      if (isGuestPath(window.location.pathname)) return;
       toast.error("Sign in failed. Please try again.");
       navigate("/login", { replace: true });
     },

@@ -2,6 +2,7 @@ import type { DocumentAnalysisStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const statusLabel: Record<DocumentAnalysisStatus, string> = {
+  UnavailableInGuest: "Unavailable in demo",
   Pending: "Queued",
   Processing: "Processing",
   Extracted: "Summarising",

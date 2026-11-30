@@ -12,5 +12,9 @@ export default function ProtectedRoute() {
     return <Navigate to="/onboarding" replace />;
   }
 
+  if (status === "invitationReview") {
+    return <Navigate to="/login?auth=invitation" replace />;
+  }
+
   return <Outlet />;
 }

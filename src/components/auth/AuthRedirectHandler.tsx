@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import MicrosoftRedirectLoader from "@/components/auth/MicrosoftRedirectLoader";
 import { useMsal } from "@azure/msal-react";
 import {
@@ -8,11 +8,13 @@ import {
   BrowserAuthError,
 } from "@azure/msal-browser";
 import { useSyncUser } from "@/hooks/mutations/useSyncUser";
+import { isGuestPath } from "@/lib/guestRoutes";
 import { toast } from "sonner";
 
 export default function AuthRedirectHandler() {
   const { instance } = useMsal();
   const navigate = useNavigate();
+  const guest = isGuestPath(useLocation().pathname);
   const syncUser = useSyncUser();
   const [isProcessingAuth, setIsProcessingAuth] = useState(
     () => sessionStorage.getItem("archiva.login_pending") === "true"
@@ -20,6 +22,7 @@ export default function AuthRedirectHandler() {
 
   useEffect(() => {
     const callbackId = instance.addEventCallback((event) => {
+      if (isGuestPath(window.location.pathname)) return;
       // loginRedirect fires ACQUIRE_TOKEN_SUCCESS (not LOGIN_SUCCESS) in MSAL v5.
       if (
         event.eventType === EventType.ACQUIRE_TOKEN_SUCCESS &&
@@ -50,7 +53,7 @@ export default function AuthRedirectHandler() {
     };
   }, [instance, navigate, syncUser]);
 
-  if (isProcessingAuth || syncUser.isPending)
+  if (!guest && (isProcessingAuth || syncUser.isPending))
     return <MicrosoftRedirectLoader />;
 
   return <Outlet />;

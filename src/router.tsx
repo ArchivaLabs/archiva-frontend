@@ -1,38 +1,83 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 
 import AppShell from "@/components/layout/AppShell";
 import AuthRedirectHandler from "@/components/auth/AuthRedirectHandler";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import LandingPage from "@/pages/landing/LandingPage";
-import LoginPage from "@/pages/auth/LoginPage";
-import DashboardPage from "@/pages/dashboard/DashboardPage";
-import MeetingsPage from "@/pages/meetings/MeetingsPage";
-import MeetingDetailsPage from "@/pages/meetings/MeetingDetailsPage";
-import DocumentPreviewPage from "@/pages/documents/DocumentPreviewPage";
-import SearchPage from "@/pages/search/SearchPage";
-import UsersPage from "@/pages/users/UsersPage";
-import SettingsPage from "@/pages/settings/SettingsPage";
-import OnboardingPage from "@/pages/onboarding/OnboardingPage";
-import NotFoundPage from "@/pages/not-found/NotFoundPage";
+import GuestWorkspace from "@/components/guest/GuestWorkspace";
+import GoogleSessionGate from "@/components/auth/GoogleSessionGate";
+
+const workspaceRoutes = [
+  {
+    path: "dashboard",
+    lazy: async () => ({
+      Component: (await import("@/pages/dashboard/DashboardPage")).default,
+    }),
+  },
+  {
+    path: "meetings",
+    lazy: async () => ({
+      Component: (await import("@/pages/meetings/MeetingsPage")).default,
+    }),
+  },
+  {
+    path: "meetings/:id",
+    lazy: async () => ({
+      Component: (await import("@/pages/meetings/MeetingDetailsPage")).default,
+    }),
+  },
+  {
+    path: "documents/:id",
+    lazy: async () => ({
+      Component: (await import("@/pages/documents/DocumentPreviewPage"))
+        .default,
+    }),
+  },
+  {
+    path: "search",
+    lazy: async () => ({
+      Component: (await import("@/pages/search/SearchPage")).default,
+    }),
+  },
+];
 
 const router = createBrowserRouter([
   {
     // Root layout: processes the MSAL redirect response on every page load
     // and fires syncUser when LOGIN_SUCCESS is detected.
     element: <AuthRedirectHandler />,
+    hydrateFallbackElement: (
+      <main
+        role="status"
+        className="flex min-h-dvh items-center justify-center text-sm text-muted-foreground"
+      >
+        Loading Archiva…
+      </main>
+    ),
     children: [
       // Public routes
       {
         path: "/",
-        element: <LandingPage />,
+        lazy: async () => ({
+          Component: (await import("@/pages/landing/LandingPage")).default,
+        }),
       },
       {
         path: "/login",
-        element: <LoginPage />,
+        lazy: async () => ({
+          Component: (await import("@/pages/auth/LoginPage")).default,
+        }),
       },
       {
-        path: "/onboarding",
-        element: <OnboardingPage />,
+        path: "/auth/google/complete",
+        element: <GoogleSessionGate completing />,
+      },
+      {
+        path: "/guest",
+        element: <GuestWorkspace />,
+        children: [
+          { index: true, element: <Navigate to="dashboard" replace /> },
+          ...workspaceRoutes,
+        ],
       },
       {
         path: "/help",
@@ -47,41 +92,38 @@ const router = createBrowserRouter([
         }),
       },
 
-      // Protected routes — ProtectedRoute guards auth + onboarding redirect,
-      // AppShell provides the sidebar + topbar layout.
       {
-        element: <ProtectedRoute />,
+        element: <GoogleSessionGate />,
         children: [
           {
-            element: <AppShell />,
+            path: "/onboarding",
+            lazy: async () => ({
+              Component: (await import("@/pages/onboarding/OnboardingPage"))
+                .default,
+            }),
+          },
+          {
+            element: <ProtectedRoute />,
             children: [
               {
-                path: "/dashboard",
-                element: <DashboardPage />,
-              },
-              {
-                path: "/meetings",
-                element: <MeetingsPage />,
-              },
-              {
-                path: "/meetings/:id",
-                element: <MeetingDetailsPage />,
-              },
-              {
-                path: "/documents/:id",
-                element: <DocumentPreviewPage />,
-              },
-              {
-                path: "/search",
-                element: <SearchPage />,
-              },
-              {
-                path: "/users",
-                element: <UsersPage />,
-              },
-              {
-                path: "/settings",
-                element: <SettingsPage />,
+                element: <AppShell />,
+                children: [
+                  ...workspaceRoutes,
+                  {
+                    path: "users",
+                    lazy: async () => ({
+                      Component: (await import("@/pages/users/UsersPage"))
+                        .default,
+                    }),
+                  },
+                  {
+                    path: "settings",
+                    lazy: async () => ({
+                      Component: (await import("@/pages/settings/SettingsPage"))
+                        .default,
+                    }),
+                  },
+                ],
               },
             ],
           },
@@ -91,7 +133,9 @@ const router = createBrowserRouter([
       // Fallback
       {
         path: "*",
-        element: <NotFoundPage />,
+        lazy: async () => ({
+          Component: (await import("@/pages/not-found/NotFoundPage")).default,
+        }),
       },
     ],
   },

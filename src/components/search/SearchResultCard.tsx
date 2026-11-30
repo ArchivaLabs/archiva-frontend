@@ -1,3 +1,4 @@
+import { useWorkspacePath } from "@/lib/guestWorkspaceContext";
 import { FileSpreadsheet, FileText, Users } from "lucide-react";
 import { Link } from "react-router";
 import FileTypeBadge from "@/components/shared/FileTypeBadge";
@@ -66,6 +67,7 @@ export default function SearchResultCard({
   result,
   query,
 }: SearchResultCardProps) {
+  const workspacePath = useWorkspacePath();
   const iconKey =
     result.type === "meeting" ? "meeting" : (result.fileType ?? "PDF");
   const { bg, color, icon: Icon } = iconConfig[iconKey] ?? iconConfig["PDF"];
@@ -77,7 +79,7 @@ export default function SearchResultCard({
 
   return (
     <Link
-      to={destination}
+      to={workspacePath(destination)}
       className="group block rounded-xl border border-border bg-card p-6 transition-shadow hover:shadow-md hover:shadow-primary/5"
     >
       <div className="mb-4 flex items-center gap-4">

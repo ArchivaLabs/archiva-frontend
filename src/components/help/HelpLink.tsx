@@ -1,6 +1,8 @@
 import { CircleHelp } from "lucide-react";
 import { Link } from "react-router";
 
+import { useGuestWorkspace } from "@/lib/guestWorkspaceContext";
+
 export default function HelpLink({
   slug,
   label,
@@ -8,6 +10,9 @@ export default function HelpLink({
   slug: string;
   label: string;
 }) {
+  const guest = useGuestWorkspace();
+  if (guest) return null;
+
   return (
     <Link
       to={`/help/${slug}`}

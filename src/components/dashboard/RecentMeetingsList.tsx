@@ -1,3 +1,4 @@
+import { useWorkspacePath } from "@/lib/guestWorkspaceContext";
 import { Link } from "react-router";
 import { ScrollText, Paperclip, ArrowRight } from "lucide-react";
 import { cn, formatDate } from "@/lib/utils";
@@ -30,6 +31,7 @@ function RowSkeleton({ delay }: { delay: number }) {
 }
 
 export default function RecentMeetingsList() {
+  const workspacePath = useWorkspacePath();
   const { data, isPending, isError } = useMeetings(1, RECENT_COUNT);
 
   return (
@@ -39,7 +41,7 @@ export default function RecentMeetingsList() {
           Recent Meetings
         </h2>
         <Link
-          to="/meetings"
+          to={workspacePath("/meetings")}
           className="text-xs font-medium text-primary transition-opacity duration-150 hover:opacity-70"
         >
           View all
@@ -82,7 +84,7 @@ export default function RecentMeetingsList() {
             Once you record a meeting, it will appear here.
           </p>
           <Link
-            to="/meetings"
+            to={workspacePath("/meetings")}
             className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-white transition-transform duration-150 ease-out active:scale-[0.97]"
           >
             Create your first meeting
@@ -94,7 +96,7 @@ export default function RecentMeetingsList() {
           {data.meetings.map((meeting, i) => (
             <Link
               key={meeting.id}
-              to={`/meetings/${meeting.id}`}
+              to={workspacePath(`/meetings/${meeting.id}`)}
               style={{ animationDelay: `${i * 40}ms` }}
               className={cn(
                 ROW_GRID,

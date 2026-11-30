@@ -6,7 +6,12 @@ import { useMsal } from "@azure/msal-react";
 import { loginRequest } from "@/lib/msalConfig";
 import { toast } from "sonner";
 import MicrosoftRedirectLoader from "@/components/auth/MicrosoftRedirectLoader";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { googleSignInEnabled } from "@/lib/googleSession";
+import { useAuthStore } from "@/store/authStore";
+import { useSearchStore } from "@/store/searchStore";
+import queryClient from "@/lib/queryClient";
+import { authService } from "@/services/auth.service";
 
 const featureCards = [
   { icon: ScrollText, label: "GOVERNANCE", title: "Senate Records" },
@@ -15,13 +20,34 @@ const featureCards = [
 
 export default function LoginPage() {
   const { instance } = useMsal();
+  const [params] = useSearchParams();
+  const googleError = params.get("google");
+  const authError = params.get("auth");
   const [isRedirecting, setIsRedirecting] = useState(false);
 
   async function handleMicrosoftLogin() {
     if (isRedirecting) return;
+    setIsRedirecting(true);
+
+    const provider = useAuthStore.getState().provider;
+    if (provider === "google" || googleSignInEnabled) {
+      try {
+        await authService.revokeGoogleSessionIfPresent();
+      } catch (err) {
+        setIsRedirecting(false);
+        console.error("[Login] Google session revocation failed:", err);
+        toast.error("Could not verify your current session. Please try again.");
+        return;
+      }
+    }
+
+    if (provider === "google") {
+      useAuthStore.getState().clearAuth();
+      queryClient.clear();
+      useSearchStore.getState().clearSearch();
+    }
     sessionStorage.removeItem("msal.interaction.status");
     sessionStorage.setItem("archiva.login_pending", "true");
-    setIsRedirecting(true);
     try {
       await instance.loginRedirect(loginRequest);
     } catch (err) {
@@ -77,7 +103,7 @@ export default function LoginPage() {
 
           <Button
             variant="outline"
-            className="mb-6 h-12 w-full gap-3 text-sm font-medium"
+            className="h-12 w-full gap-3 text-sm font-medium"
             onClick={handleMicrosoftLogin}
             disabled={isRedirecting}
           >
@@ -89,35 +115,44 @@ export default function LoginPage() {
             {isRedirecting ? "Signing in…" : "Sign in with Microsoft"}
           </Button>
 
-          {/* Internal Access — the institutional-email / "Continue" flow is not
-              implemented. Microsoft OAuth is the only sign-in path, so this is
-              hidden to avoid presenting a dead end. Restore when the backend
-              supports email sign-in (re-add the `ArrowRight` import). */}
-          {/*
-          <div className="mb-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-border" />
-            <span className="text-[11px] font-semibold tracking-widest text-muted-foreground uppercase">
-              Internal Access
-            </span>
-            <div className="h-px flex-1 bg-border" />
+          {googleSignInEnabled && (
+            <Button
+              asChild
+              variant="outline"
+              className="mt-3 h-12 w-full gap-3 font-medium"
+            >
+              <a href="/api/auth/google/start">
+                <GoogleIcon />
+                Continue with Google
+              </a>
+            </Button>
+          )}
+          {googleError === "failed" && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              Google sign-in could not be completed. Please try again.
+            </p>
+          )}
+          {googleError === "expired" && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              Your Google session has ended. Sign in again to continue.
+            </p>
+          )}
+          {authError === "invitation" && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              We found multiple pending invitations for this email. Ask your
+              workspace administrator to remove the duplicate invitation, then
+              sign in again.
+            </p>
+          )}
+          <div className="my-5 border-t border-border pt-5 text-center">
+            <Button asChild variant="secondary" className="h-12 w-full">
+              <Link to="/guest/dashboard">Login as Guest</Link>
+            </Button>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Explore a sample workspace. Your edits stay in this browser until
+              you reload or leave.
+            </p>
           </div>
-
-          <div className="mb-3">
-            <label className="mb-1.5 block text-sm font-medium text-foreground">
-              Institutional Email
-            </label>
-            <input
-              type="email"
-              placeholder="name@university.edu"
-              className="h-11 w-full rounded-lg border border-border bg-surface-container-low px-3 text-sm text-foreground placeholder:text-muted-foreground focus:ring-1 focus:ring-ring focus:outline-none"
-            />
-          </div>
-
-          <Button className="mb-6 h-12 w-full gap-2 text-sm font-semibold">
-            Continue
-            <ArrowRight className="size-4" />
-          </Button>
-          */}
 
           <p className="text-center text-sm text-muted-foreground">
             New to Archiva?{" "}
@@ -139,8 +174,7 @@ export default function LoginPage() {
           />
           <div className="px-6 py-4">
             <p className="text-center text-xs leading-relaxed text-muted-foreground">
-              Archiva is an official information system of the University. All
-              actions are logged and audited for compliance.
+              Signed-in workspace activity is logged and audited for compliance.
             </p>
           </div>
         </div>
@@ -151,11 +185,40 @@ export default function LoginPage() {
 
 function MicrosoftIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+    >
       <rect x="0" y="0" width="8.5" height="8.5" fill="#f25022" />
       <rect x="9.5" y="0" width="8.5" height="8.5" fill="#7fba00" />
       <rect x="0" y="9.5" width="8.5" height="8.5" fill="#00a4ef" />
       <rect x="9.5" y="9.5" width="8.5" height="8.5" fill="#ffb900" />
+    </svg>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48">
+      <path
+        fill="#4285f4"
+        d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"
+      />
+      <path
+        fill="#34a853"
+        d="M24 44c5.5 0 10.1-1.8 13.5-4.5l-6.6-5.1a12 12 0 0 1-17.9-6.3H6.2v5.2A20 20 0 0 0 24 44z"
+      />
+      <path
+        fill="#fbbc05"
+        d="M13 28.1a12 12 0 0 1 0-8.2v-5.2H6.2a20 20 0 0 0 0 18.6l6.8-5.2z"
+      />
+      <path
+        fill="#ea4335"
+        d="M24 12c3 0 5.6 1 7.7 3l5.8-5.7A19.3 19.3 0 0 0 24 4a20 20 0 0 0-17.8 10.7l6.8 5.2C14.6 15.3 18.9 12 24 12z"
+      />
     </svg>
   );
 }

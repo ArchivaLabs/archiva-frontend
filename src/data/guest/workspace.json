@@ -1,0 +1,65 @@
+{
+  "organizationName": "Cedarbridge University",
+  "meetings": [
+    {
+      "id": 1,
+      "title": "Academic Senate",
+      "description": "Review the revised assessment calendar and approve the spring faculty consultation.",
+      "dateOffset": -2,
+      "meetingTime": "10:00:00",
+      "location": "Senate Chamber",
+      "createdBy": "Maya Okafor",
+      "tags": ["Governance", "Academic Affairs"],
+      "documents": [
+        {
+          "id": 1,
+          "fileName": "Senate minutes.pdf",
+          "fileType": "PDF",
+          "description": "Approved minutes from the Academic Senate.",
+          "excerpt": "The Senate approved the revised assessment calendar. Faculty chairs will collect feedback on the proposed reading week before the next session.",
+          "summary": "The Senate approved the revised assessment calendar and asked faculty chairs to consult on a proposed reading week."
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Library Advisory Committee",
+      "description": "Agree on priorities for the extended library hours pilot.",
+      "dateOffset": -6,
+      "meetingTime": "14:30:00",
+      "location": "North Library, Room 204",
+      "createdBy": "Lena Mensah",
+      "tags": ["Library", "Student Experience"],
+      "documents": [
+        {
+          "id": 2,
+          "fileName": "Library hours proposal.docx",
+          "fileType": "DOCX",
+          "description": "Working proposal for the North Library pilot.",
+          "excerpt": "The committee proposed keeping North Library open until 11 p.m. on weekdays during exams. The pilot will track visits and student feedback.",
+          "summary": "The proposal recommends extending North Library weekday hours during exams and measuring demand before making the change permanent."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Research Records Working Group",
+      "description": "Set the metadata requirements for the research archive.",
+      "dateOffset": -10,
+      "meetingTime": "09:00:00",
+      "location": "Research Commons",
+      "createdBy": "Daniel Cole",
+      "tags": ["Research", "Governance"],
+      "documents": [
+        {
+          "id": 3,
+          "fileName": "Archive action items.txt",
+          "fileType": "TXT",
+          "description": "Action items for the research archive rollout.",
+          "excerpt": "Publish the metadata checklist, nominate a records contact in each faculty, and prepare a demonstration for research administrators.",
+          "summary": "The group assigned three next steps for the archive rollout, covering metadata, faculty contacts, and administrator training."
+        }
+      ]
+    }
+  ]
+}

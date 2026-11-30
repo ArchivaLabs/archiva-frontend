@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 import { useDocumentBlob } from "@/hooks/useDocumentBlob";
+import { useGuestWorkspace } from "@/lib/guestWorkspaceContext";
 import ViewerSkeleton from "./ViewerSkeleton";
 import UnsupportedViewer from "./UnsupportedViewer";
 import pdfWorkerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -24,6 +25,7 @@ export default function PdfViewer({
   fileName: string;
 }) {
   const { data, isLoading, isError } = useDocumentBlob(documentId);
+  const isGuest = Boolean(useGuestWorkspace());
   const [numPages, setNumPages] = useState<number | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [scale, setScale] = useState(1);
@@ -87,7 +89,7 @@ export default function PdfViewer({
             pageNumber={pageNumber}
             scale={scale}
             renderTextLayer
-            renderAnnotationLayer
+            renderAnnotationLayer={!isGuest}
             className="shadow-lg"
           />
         </Document>

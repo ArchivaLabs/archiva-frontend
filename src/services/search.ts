@@ -25,7 +25,7 @@ interface SearchApiResponse {
   pageSize: number;
 }
 
-interface SearchParams {
+export interface SearchParams {
   query: string;
   filters: SearchFilters;
   page: number;

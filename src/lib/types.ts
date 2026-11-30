@@ -40,6 +40,7 @@ export interface SearchResponse {
 export type FileType = "PDF" | "DOCX" | "XLSX" | "TXT";
 
 export type DocumentAnalysisStatus =
+  | "UnavailableInGuest"
   | "Pending"
   | "Processing"
   | "Extracted"
@@ -60,7 +61,11 @@ export interface MeetingDocument {
   date: string;
 }
 
-export type SyncStatus = "new" | "invited" | "existing";
+export type SyncStatus =
+  | "new"
+  | "invited"
+  | "existing"
+  | "invitationReview";
 export type UserRole = "Admin" | "User";
 
 export interface SyncUserPayload {
